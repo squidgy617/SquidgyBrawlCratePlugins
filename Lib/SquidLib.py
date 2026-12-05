@@ -351,7 +351,7 @@ enemies = [
 	Enemy(18, "Towtow", 2000, POINTS_TO_FREQUENCY[2000], 42976, 390336, 9),
 	Enemy(24, "Shellpod", 1500, POINTS_TO_FREQUENCY[1500], 44800, 393056, 0),
 	Enemy(7, "Borboras", 600,  POINTS_TO_FREQUENCY[600],  38176, 399040, 7),
-	Enemy(4, "Auroros", 400,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4),
+	Enemy(4, "Auroros", 400,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4), # Reserve an extra 82144 in stage for Auroros items
 	Enemy(0, "Goomba", 200,   POINTS_TO_FREQUENCY[200],  51008, 217888, 7),
 	Enemy(5, "Cymul", 700,    POINTS_TO_FREQUENCY[700],  28800, 137600, 4),
 	Enemy(43, "Glire", 400,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
@@ -366,7 +366,7 @@ enemies = [
 	Enemy(29, "Nagagog", 2000, POINTS_TO_FREQUENCY[2000], 45408, 490336, 5),
 	Enemy(30, "Trowlon", 600, POINTS_TO_FREQUENCY[600],  35008, 363712, 5),
 	Enemy(42, "Armank", 3000, POINTS_TO_FREQUENCY[3000], 56128, 749920, 29),
-	Enemy(25, "Koopa", 200,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24),
+	Enemy(25, "Koopa", 200,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24), # Reserve an extra 29728 in stage for Koopa items
 	Enemy(19, "Hammer Bro", 500, POINTS_TO_FREQUENCY[500], 36448, 225408, 0),
 	Enemy(13, "Bullet Bill", 500, POINTS_TO_FREQUENCY[500], 31264, 282624, 6),
 	Enemy(8, "Giant Goomba", 1000, POINTS_TO_FREQUENCY[1000], 50304, 258272, 0),
@@ -378,7 +378,7 @@ enemies = [
 	Enemy(3, "Jyk", 0, 0, 26528, 128736, 0),
 	Enemy(55, "Porky", 20000, 0, 47488, 1581344, 2),
 	Enemy(53, "Rayquaza", 15000, 0, 104768, 2312800, 2),
-	Enemy(52, "Ridley", 30000, 0, 104768, 2312800, 2),
+	Enemy(52, "Ridley", 30000, 0, 154688, 2353440, 2),
 	Enemy(59, "Master Hand", 0, 0, 49152, 728032, 55),
 	Enemy(60, "Crazy Hand", 0, 0, 49952, 778272, 2),
 	Enemy(46, "Petey Piranha", 10000, 0, 103424, 1837600, 2),
