@@ -94,9 +94,53 @@ class DestinationView(object):
 	def Name(self, value):
 		self._obj.Name = value
 
+class StateEnemyView(object):
+	def __init__(self, obj):
+		self._obj = obj
+
+	@property
+	def Name(self):
+		return self._obj.Name
+
+	@Name.setter
+	def Name(self, value):
+		self._obj.Name = value
+
+	@property
+	def EnemyIndex(self):
+		return self._obj.EnemyIndex
+
+	@EnemyIndex.setter
+	def EnemyIndex(self, value):
+		self._obj.EnemyIndex = value
+
+	@property
+	def SpawnBlacklisted(self):
+		return self._obj.SpawnBlacklisted
+
+	@SpawnBlacklisted.setter
+	def SpawnBlacklisted(self, value):
+		self._obj.SpawnBlacklisted = value
+
+	@property
+	def QueueBlacklisted(self):
+		return self._obj.QueueBlacklisted
+
+	@QueueBlacklisted.setter
+	def QueueBlacklisted(self, value):
+		self._obj.QueueBlacklisted = value
+
+	@property
+	def Frequency(self):
+		return self._obj.Frequency
+
+	@Frequency.setter
+	def Frequency(self, value):
+		self._obj.Frequency = value
+
 class ObjectPicker(Form):
-	def __init__(self, objects, displayMember):
-		self.Text = "Select Animation"
+	def __init__(self, label, objects, displayMember):
+		self.Text = label
 		self.Width = 420
 		self.Height = 160
 		self.MinimumSize = Size(350, 150)
@@ -221,6 +265,14 @@ class TourManagerForm(Form):
 		destinationSplit.Panel1MinSize = 100
 		destinationSplit.Panel2MinSize = 100
 
+		# State enemy split container
+		stateEnemySplit = SplitContainer()
+		stateEnemySplit.Dock = DockStyle.Fill
+		stateEnemySplit.Orientation = Orientation.Vertical
+		stateEnemySplit.SplitterDistance = 250
+		stateEnemySplit.Panel1MinSize = 100
+		stateEnemySplit.Panel2MinSize = 100
+
 		# Layouts
 		mainLayout = TableLayoutPanel()
 		mainLayout.Dock = DockStyle.Fill
@@ -247,6 +299,10 @@ class TourManagerForm(Form):
 		destinationLayout = TableLayoutPanel()
 		destinationLayout.Dock = DockStyle.Fill
 		destinationLayout.RowCount = 2
+
+		stateEnemyLayout = TableLayoutPanel()
+		stateEnemyLayout.Dock = DockStyle.Fill
+		stateEnemyLayout.RowCount = 2
 
 		# Controls
 		tourObjectListBox = ListBox()
@@ -310,6 +366,21 @@ class TourManagerForm(Form):
 		destinationPropertyGrid.HelpVisible = True
 		destinationPropertyGrid.BrowsableAttributes = None
 
+		stateEnemyListBox = ListBox()
+		stateEnemyListBox.Dock = DockStyle.Fill
+
+		stateEnemyButton = Button()
+		stateEnemyButton.Text = "Auto-Name"
+
+		stateEnemyFindButton = Button()
+		stateEnemyFindButton.Text = "Select Enemy"
+
+		stateEnemyPropertyGrid = PropertyGrid()
+		stateEnemyPropertyGrid.Dock = DockStyle.Fill
+		stateEnemyPropertyGrid.ToolbarVisible = False
+		stateEnemyPropertyGrid.HelpVisible = True
+		stateEnemyPropertyGrid.BrowsableAttributes = None
+
 		applyButton = Button()
 		applyButton.Text = "Apply"
 		applyButton.Dock = DockStyle.Right
@@ -347,6 +418,9 @@ class TourManagerForm(Form):
 		destinationComboLabel.Text = "Destination State"
 		destinationComboLabel.AutoSize = True
 
+		stateEnemyLabel = Label()
+		stateEnemyLabel.Text = "State Enemies"
+		stateEnemyLabel.AutoSize = True
 
 		# +/- buttons
 		tourObjectAdd = Button()
@@ -380,6 +454,14 @@ class TourManagerForm(Form):
 		destinationRemove = Button()
 		destinationRemove.Text = "-"
 		destinationRemove.Width = 30
+
+		stateEnemyAdd = Button()
+		stateEnemyAdd.Text = "+"
+		stateEnemyAdd.Width = 30
+
+		stateEnemyRemove = Button()
+		stateEnemyRemove.Text = "-"
+		stateEnemyRemove.Width = 30
 
 
 		# Header helper
@@ -477,6 +559,12 @@ class TourManagerForm(Form):
 			destinationRemove
 		)
 
+		stateEnemyHeader = createHeader(
+			stateEnemyLabel,
+			stateEnemyAdd,
+			stateEnemyRemove
+		)
+
 		tourObjectPanel = createListContainer(
 			tourObjectHeader,
 			tourObjectListBox
@@ -507,6 +595,11 @@ class TourManagerForm(Form):
 		destinationPanel = createListContainer(
 			destinationHeader,
 			destinationListBox
+		)
+
+		stateEnemyPanel = createListContainer(
+			stateEnemyHeader,
+			stateEnemyListBox
 		)
 
 		stateObjectComboPanel = createComboContainer(
@@ -551,6 +644,8 @@ class TourManagerForm(Form):
 				stateObjectBindingSource.ResetBindings(False)
 				destinationBindingSource.DataSource = tourStateBindingSource.Current.Destinations
 				destinationBindingSource.ResetBindings(False)
+				stateEnemyBindingSource.DataSource = tourStateBindingSource.Current.StateEnemies
+				stateEnemyBindingSource.ResetBindings(False)
 			except Exception as e:
 				BrawlAPI.ShowMessage(str(e), "An Error Has Occurred")
 
@@ -613,6 +708,20 @@ class TourManagerForm(Form):
 		destinationComboBox.ValueMember = "self"
 		destinationComboBox.DataBindings.Add("SelectedItem", destinationBindingSource, "TourState", True, DataSourceUpdateMode.OnPropertyChanged)
 
+		# State enemy bindings
+		stateEnemyBindingSource = BindingSource()
+		stateEnemyBindingSource.DataSource = tourStateBindingSource.Current.StateEnemies
+
+		stateEnemyListBox.DataSource = stateEnemyBindingSource
+		stateEnemyListBox.DisplayMember = "Name"
+
+		stateEnemyPropertyGrid.SelectedObject = StateEnemyView(stateEnemyBindingSource.Current)
+
+		def onCurrentStateEnemyChanged(sender, e):
+			stateEnemyPropertyGrid.SelectedObject = StateEnemyView(stateEnemyBindingSource.Current)
+
+		stateEnemyBindingSource.CurrentChanged += onCurrentStateEnemyChanged
+
 		# Click events
 		def onTourObjectAdd(sender, e):
 			tourObject = TourObject("NewObject", 0, 0)
@@ -635,16 +744,19 @@ class TourManagerForm(Form):
 			destination = Destination("NewDestination", self.TourStates[0], 0)
 			destinations = []
 			destinations.append(destination)
-			tourState = TourState("NewState", 100, stateObjects, destinations, 0, 2)
+			stateEnemies = []
+			tourState = TourState("NewState", 100, stateObjects, destinations, stateEnemies, 0, 2)
 			tourStates.append(tourState)
 			tourStateBindingSource.ResetBindings(False) 
 			destinationStateBindingSource.ResetBindings(False)
+			stateEnemyBindingSource.ResetBindings(False)
 			targetStateBindingSource.ResetBindings(False)
 
 		def onTourStateRemove(sender, e):
 			tourStates.remove(tourStateBindingSource.Current)
 			tourStateBindingSource.ResetBindings(False)
 			destinationStateBindingSource.ResetBindings(False)
+			stateEnemyBindingSource.ResetBindings(False)
 			targetStateBindingSource.ResetBindings(False)
 
 		tourStateAdd.Click += onTourStateAdd
@@ -667,7 +779,7 @@ class TourManagerForm(Form):
 			if modelData:
 				anmChr = modelData.FindChild("AnmChr(NW4R)")
 				if anmChr:
-					objectSelector = ObjectPicker(anmChr.Children, "Name")
+					objectSelector = ObjectPicker("Select Animation", anmChr.Children, "Name")
 					result = objectSelector.ShowDialog(MainForm.Instance)
 					if result == DialogResult.OK and objectSelector.comboBox.SelectedItem:
 						stateObjectBindingSource.Current.AnimationIndex = objectSelector.comboBox.SelectedItem.Index
@@ -687,6 +799,42 @@ class TourManagerForm(Form):
 		destinationAdd.Click += onDestinationAdd
 		destinationRemove.Click += onDestinationRemove
 
+		def onStateEnemyAdd(sender, e):
+			newStateEnemy = StateEnemy("NewEnemy", 0, 0, 0, 0)
+			tourStateBindingSource.Current.StateEnemies.append(newStateEnemy)
+			stateEnemyBindingSource.ResetBindings(False)
+
+		def onStateEnemyRemove(sender, e):
+			tourStateBindingSource.Current.StateEnemies.remove(stateEnemyBindingSource.Current)
+			stateEnemyBindingSource.ResetBindings(False)
+
+		stateEnemyAdd.Click += onStateEnemyAdd
+		stateEnemyRemove.Click += onStateEnemyRemove
+
+		def onStateEnemyFind(sender, e):
+			rootNode = BrawlAPI.RootNode
+			if rootNode:
+				modelData = rootNode.FindChild("2/Model Data [0]")
+				if modelData:
+					mdl = modelData.FindChild("3DModels(NW4R)")
+					if mdl and len(mdl.Children) > 0:
+						model = mdl.Children[0]
+						if model:
+							allBones = model.AllBones
+							enemyBone = None
+							for bone in allBones:
+								if bone.Name == "Enemies":
+									enemyBone = bone
+									break
+							if enemyBone:
+								objectSelector = ObjectPicker("Select Enemy", enemyBone.Children, "Name")
+								result = objectSelector.ShowDialog(MainForm.Instance)
+								if result == DialogResult.OK and objectSelector.comboBox.SelectedItem:
+									stateEnemyBindingSource.Current.EnemyIndex = objectSelector.comboBox.SelectedItem.Index
+									stateEnemyBindingSource.ResetBindings(False)
+		
+		stateEnemyFindButton.Click += onStateEnemyFind
+
 		def onApply(sender, e):
 			self.DialogResult = DialogResult.OK
 			self.Close()
@@ -705,6 +853,31 @@ class TourManagerForm(Form):
 
 		destinationButton.Click += onDestinationAutoName
 
+		def onStateEnemyAutoName(sender, e):
+			# Get enemy name if possible
+			rootNode = BrawlAPI.RootNode
+			if rootNode:
+				modelData = rootNode.FindChild("2/Model Data [0]")
+				if modelData:
+					mdl = modelData.FindChild("3DModels(NW4R)")
+					if mdl and len(mdl.Children) > 0:
+						model = mdl.Children[0]
+						if model:
+							allBones = model.AllBones
+							enemyBone = None
+							for bone in allBones:
+								if bone.Name == "Enemies":
+									enemyBone = bone
+									break
+							if enemyBone and len(enemyBone.Children) > stateEnemyBindingSource.Current.EnemyIndex:
+								currentEnemy = enemyBone.Children[stateEnemyBindingSource.Current.EnemyIndex].Name
+							else:
+								currentEnemy = str(stateEnemyBindingSource.Current.EnemyIndex)
+			stateEnemyBindingSource.Current.Name = f"{tourStateBindingSource.Current.Name}Enm{currentEnemy}"
+			stateEnemyBindingSource.ResetBindings(False)
+
+		stateEnemyButton.Click += onStateEnemyAutoName
+
 		# Add controls to split panels
 		tourObjectSplit.Panel1.Controls.Add(tourObjectPanel)
 		tourObjectSplit.Panel2.Controls.Add(tourObjectPropertyGrid)
@@ -721,6 +894,17 @@ class TourManagerForm(Form):
 		destinationSplit.Panel1.Controls.Add(destinationPanel)
 		destinationSplit.Panel2.Controls.Add(destinationLayout)
 
+		stateEnemyButtonsPanel = TableLayoutPanel()
+		stateEnemyButtonsPanel.Dock = DockStyle.Fill
+		stateEnemyButtonsPanel.Controls.Add(stateEnemyButton, 0, 0)
+		stateEnemyButtonsPanel.Controls.Add(stateEnemyFindButton, 1, 0)
+
+		stateEnemyLayout.Controls.Add(stateEnemyButtonsPanel, 0, 0)
+		stateEnemyLayout.Controls.Add(stateEnemyPropertyGrid, 0, 1)
+
+		stateEnemySplit.Panel1.Controls.Add(stateEnemyPanel)
+		stateEnemySplit.Panel2.Controls.Add(stateEnemyLayout)
+
 		tourStateSplit.Panel2.Controls.Add(tourStatePropertyGrid)
 
 		tourStateLayout.Controls.Add(tourStatePropertyGrid, 0, 0)
@@ -729,6 +913,7 @@ class TourManagerForm(Form):
 		tourStateLayout.Controls.Add(enemyTransitionBlockCheckBox, 0, 3)
 		tourStateLayout.Controls.Add(stateObjectSplit, 0, 4)
 		tourStateLayout.Controls.Add(destinationSplit, 0, 5)
+		tourStateLayout.Controls.Add(stateEnemySplit, 0, 6)
 
 		tourStateSplit.Panel1.Controls.Add(tourStatePanel)
 		tourStateSplit.Panel2.Controls.Add(tourStateLayout)
@@ -842,12 +1027,61 @@ class Destination(object):
 	def TourStateIndex(self, value):
 		self._tourStateIndex = value
 
+class StateEnemy(object):
+	def __init__(self, name, enemyIndex, spawnBlacklisted, queueBlacklisted, frequency):
+		self._name = name
+		self._enemyIndex = enemyIndex
+		self._spawnBlacklisted = spawnBlacklisted
+		self._queueBlacklisted = queueBlacklisted
+		self._frequency = frequency
+
+	@property
+	def Name(self):
+		return self._name
+
+	@Name.setter
+	def Name(self, value):
+		self._name = value
+
+	@property
+	def EnemyIndex(self):
+		return self._enemyIndex
+
+	@EnemyIndex.setter
+	def EnemyIndex(self, value):
+		self._enemyIndex = value
+
+	@property
+	def SpawnBlacklisted(self):
+		return self._spawnBlacklisted
+
+	@SpawnBlacklisted.setter
+	def SpawnBlacklisted(self, value):
+		self._spawnBlacklisted = value
+
+	@property
+	def QueueBlacklisted(self):
+		return self._queueBlacklisted
+
+	@QueueBlacklisted.setter
+	def QueueBlacklisted(self, value):
+		self._queueBlacklisted = value
+
+	@property
+	def Frequency(self):
+		return self._frequency
+
+	@Frequency.setter
+	def Frequency(self, value):
+		self._frequency = value
+
 class TourState(object):
-	def __init__(self, name, frameCount, stateObjects, destinations, targetCheckpoint, checkpointType, enemyTransitionBlock):
+	def __init__(self, name, frameCount, stateObjects, destinations, stateEnemies, targetCheckpoint, checkpointType, enemyTransitionBlock):
 		self._name = name
 		self._frameCount = frameCount
 		self._stateObjects = stateObjects
 		self._destinations = destinations
+		self._stateEnemies = stateEnemies
 		self._targetCheckpoint = targetCheckpoint
 		self._checkpointType = checkpointType
 		self._enemyTransitionBlock = enemyTransitionBlock
@@ -908,6 +1142,14 @@ class TourState(object):
 	def Destinations(self, value):
 		self._destinations = value
 
+	@property
+	def StateEnemies(self):
+		return self._stateEnemies
+
+	@StateEnemies.setter
+	def StateEnemies(self, value):
+		self._stateEnemies = value
+
 def main():
 	tourObjectList = []
 	tourStateList = []
@@ -950,8 +1192,17 @@ def main():
 										if not destinationBone.Name.StartsWith("DestinationsEnd"):
 											destination = Destination(destinationBone.Name, None, int(destinationBone.Rotation._x))
 											destinations.append(destination)
+								stateEnemies = []
+								# Each state can have state enemies, get those
+								stateEnemiesBone = getChildByPrefix(tourStateBone, "StateEnemies")
+								if stateEnemiesBone:
+									for stateEnemyBone in stateEnemiesBone.Children:
+										if not stateEnemyBone.Name.StartsWith("StateEnemiesEnd"):
+											flags = int(stateEnemyBone.Rotation._x)
+											stateEnemy = StateEnemy(stateEnemyBone.Name, int(stateEnemyBone.Scale._x), (flags >> 0) & 1, (flags >> 1) & 1, int(stateEnemyBone.Rotation._z))
+											stateEnemies.append(stateEnemy)
 								# Finally, create the tour state
-								tourState = TourState(tourStateBone.Name, tourStateBone.Rotation._x, stateObjects, destinations, tourStateBone.Rotation._y, tourStateBone.Rotation._z, tourStateBone.Translation._x)
+								tourState = TourState(tourStateBone.Name, tourStateBone.Rotation._x, stateObjects, destinations, stateEnemies, tourStateBone.Rotation._y, tourStateBone.Rotation._z, tourStateBone.Translation._x)
 								tourStateList.append(tourState)
 		# Iterate through tour states and populate their destinations
 		for tourState in tourStateList:
@@ -1026,6 +1277,21 @@ def main():
 								destinationEndBone = MDL0BoneNode()
 								destinationEndBone.Name = f"DestinationsEnd{tourState.Name}"
 								destinationBoneRoot.AddChild(destinationEndBone)
+								# Add state enemies
+								if tourState.StateEnemies and len(tourState.StateEnemies) > 0:
+									stateEnemyBoneRoot = MDL0BoneNode()
+									stateEnemyBoneRoot.Name = f"StateEnemies{tourState.Name}"
+									tourStateBone.AddChild(stateEnemyBoneRoot)
+									for stateEnemy in tourState.StateEnemies:
+										stateEnemyBone = MDL0BoneNode()
+										stateEnemyBone.Name = stateEnemy.Name
+										stateEnemyBone.Scale = Vector3(stateEnemy.EnemyIndex, 1, 1)
+										stateEnemyFlags = (stateEnemy.SpawnBlacklisted << 0) | (stateEnemy.QueueBlacklisted << 1)
+										stateEnemyBone.Rotation = Vector3(stateEnemyFlags, 0, stateEnemy.Frequency)
+										stateEnemyBoneRoot.AddChild(stateEnemyBone)
+									stateEnemyEndBone = MDL0BoneNode()
+									stateEnemyEndBone.Name = f"StateEnemiesEnd{tourState.Name}"
+									stateEnemyBoneRoot.AddChild(stateEnemyEndBone)
 						# Regenerate bone array
 						rootBone = model.AllBones[0]
 						BaseWrapper.Wrap(rootBone).Regen()
