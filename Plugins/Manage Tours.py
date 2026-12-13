@@ -628,6 +628,14 @@ class TourManagerForm(Form):
 
 		tourObjectBindingSource.CurrentChanged += onCurrentTourObjectChanged
 
+		def updateCurrentBinding(control, propertyName, bindingSource, dataMember):
+			binding = control.DataBindings[propertyName]
+			if bindingSource.Current is None:
+				if binding is not None:
+					control.DataBindings.Remove(binding)
+			elif binding is None:
+				control.DataBindings.Add(propertyName, bindingSource, dataMember, True, DataSourceUpdateMode.OnPropertyChanged)
+
 		# Tour state bindings
 		tourStateBindingSource = BindingSource()
 		tourStateBindingSource.DataSource = self.TourStates
@@ -635,48 +643,54 @@ class TourManagerForm(Form):
 		tourStateListBox.DataSource = tourStateBindingSource
 		tourStateListBox.DisplayMember = "Name"
 
-		tourStatePropertyGrid.SelectedObject = TourStateView(tourStateBindingSource.Current)
+		currentTourState = tourStateBindingSource.Current
+		tourStatePropertyGrid.SelectedObject = TourStateView(currentTourState) if currentTourState else None
 
 		def onCurrentTourStateChanged(sender, e):
 			try:
-				tourStatePropertyGrid.SelectedObject = TourStateView(tourStateBindingSource.Current)
-				stateObjectBindingSource.DataSource = tourStateBindingSource.Current.StateObjects
+				currentTourState = tourStateBindingSource.Current
+				tourStatePropertyGrid.SelectedObject = TourStateView(currentTourState) if currentTourState else None
+				stateObjectBindingSource.DataSource = currentTourState.StateObjects if currentTourState else []
 				stateObjectBindingSource.ResetBindings(False)
-				destinationBindingSource.DataSource = tourStateBindingSource.Current.Destinations
+				destinationBindingSource.DataSource = currentTourState.Destinations if currentTourState else []
 				destinationBindingSource.ResetBindings(False)
-				stateEnemyBindingSource.DataSource = tourStateBindingSource.Current.StateEnemies
+				stateEnemyBindingSource.DataSource = currentTourState.StateEnemies if currentTourState else []
 				stateEnemyBindingSource.ResetBindings(False)
+				updateCurrentBinding(targetStateComboBox, "SelectedIndex", tourStateBindingSource, "TargetCheckpoint")
+				updateCurrentBinding(checkpointTypeComboBox, "SelectedIndex", tourStateBindingSource, "CheckpointType")
+				updateCurrentBinding(enemyTransitionBlockCheckBox, "Checked", tourStateBindingSource, "EnemyTransitionBlock")
 			except Exception as e:
 				BrawlAPI.ShowMessage(str(e), "An Error Has Occurred")
-
-		tourStateBindingSource.CurrentChanged += onCurrentTourStateChanged
 
 		targetStateBindingSource = BindingSource()
 		targetStateBindingSource.DataSource = self.TourStates
 		targetStateComboBox.DataSource = targetStateBindingSource
 		targetStateComboBox.DisplayMember = "Name"
-		targetStateComboBox.DataBindings.Add("SelectedIndex", tourStateBindingSource, "TargetCheckpoint", True, DataSourceUpdateMode.OnPropertyChanged)
+		updateCurrentBinding(targetStateComboBox, "SelectedIndex", tourStateBindingSource, "TargetCheckpoint")
 
 		checkpointTypeBindingSource = BindingSource()
 		checkpointTypeBindingSource.DataSource = list(CheckpointType)
 		checkpointTypeComboBox.DataSource = checkpointTypeBindingSource
 		checkpointTypeComboBox.DisplayMember = "name"
 		checkpointTypeComboBox.ValueMember = "value"
-		checkpointTypeComboBox.DataBindings.Add("SelectedIndex", tourStateBindingSource, "CheckpointType", True, DataSourceUpdateMode.OnPropertyChanged)
+		updateCurrentBinding(checkpointTypeComboBox, "SelectedIndex", tourStateBindingSource, "CheckpointType")
 
-		enemyTransitionBlockCheckBox.DataBindings.Add("Checked", tourStateBindingSource, "EnemyTransitionBlock", True, DataSourceUpdateMode.OnPropertyChanged)
+		updateCurrentBinding(enemyTransitionBlockCheckBox, "Checked", tourStateBindingSource, "EnemyTransitionBlock")
 
 		# State object bindings
 		stateObjectBindingSource = BindingSource()
-		stateObjectBindingSource.DataSource = tourStateBindingSource.Current.StateObjects
+		stateObjectBindingSource.DataSource = currentTourState.StateObjects if currentTourState else []
 
 		stateObjectListBox.DataSource = stateObjectBindingSource
 		stateObjectListBox.DisplayMember = "Name"
 
-		stateObjectPropertyGrid.SelectedObject = StateObjectView(stateObjectBindingSource.Current)
+		currentStateObject = stateObjectBindingSource.Current
+		stateObjectPropertyGrid.SelectedObject = StateObjectView(currentStateObject) if currentStateObject else None
 
 		def onCurrentStateObjectChanged(sender, e):
-			stateObjectPropertyGrid.SelectedObject = StateObjectView(stateObjectBindingSource.Current)
+			currentStateObject = stateObjectBindingSource.Current
+			stateObjectPropertyGrid.SelectedObject = StateObjectView(currentStateObject) if currentStateObject else None
+			updateCurrentBinding(stateObjectComboBox, "SelectedItem", stateObjectBindingSource, "TourObject")
 
 		stateObjectBindingSource.CurrentChanged += onCurrentStateObjectChanged
 
@@ -685,19 +699,22 @@ class TourManagerForm(Form):
 		stateObjectComboBox.DataSource = stateObjectTourObjectBindingSource
 		stateObjectComboBox.DisplayMember = "Name"
 		stateObjectComboBox.ValueMember = "self"
-		stateObjectComboBox.DataBindings.Add("SelectedItem", stateObjectBindingSource, "TourObject", True, DataSourceUpdateMode.OnPropertyChanged)
+		updateCurrentBinding(stateObjectComboBox, "SelectedItem", stateObjectBindingSource, "TourObject")
 
 		# Destination bindings
 		destinationBindingSource = BindingSource()
-		destinationBindingSource.DataSource = tourStateBindingSource.Current.Destinations
+		destinationBindingSource.DataSource = currentTourState.Destinations if currentTourState else []
 
 		destinationListBox.DataSource = destinationBindingSource
 		destinationListBox.DisplayMember = "Name"
 
-		destinationPropertyGrid.SelectedObject = DestinationView(destinationBindingSource.Current)
+		currentDestination = destinationBindingSource.Current
+		destinationPropertyGrid.SelectedObject = DestinationView(currentDestination) if currentDestination else None
 
 		def onCurrentDestinationChanged(sender, e):
-			destinationPropertyGrid.SelectedObject = DestinationView(destinationBindingSource.Current)
+			currentDestination = destinationBindingSource.Current
+			destinationPropertyGrid.SelectedObject = DestinationView(currentDestination) if currentDestination else None
+			updateCurrentBinding(destinationComboBox, "SelectedItem", destinationBindingSource, "TourState")
 
 		destinationBindingSource.CurrentChanged += onCurrentDestinationChanged
 
@@ -706,25 +723,28 @@ class TourManagerForm(Form):
 		destinationComboBox.DataSource = destinationStateBindingSource
 		destinationComboBox.DisplayMember = "Name"
 		destinationComboBox.ValueMember = "self"
-		destinationComboBox.DataBindings.Add("SelectedItem", destinationBindingSource, "TourState", True, DataSourceUpdateMode.OnPropertyChanged)
+		updateCurrentBinding(destinationComboBox, "SelectedItem", destinationBindingSource, "TourState")
 
 		# State enemy bindings
 		stateEnemyBindingSource = BindingSource()
-		stateEnemyBindingSource.DataSource = tourStateBindingSource.Current.StateEnemies
+		stateEnemyBindingSource.DataSource = currentTourState.StateEnemies if currentTourState else []
 
 		stateEnemyListBox.DataSource = stateEnemyBindingSource
 		stateEnemyListBox.DisplayMember = "Name"
 
-		stateEnemyPropertyGrid.SelectedObject = StateEnemyView(stateEnemyBindingSource.Current)
+		currentStateEnemy = stateEnemyBindingSource.Current
+		stateEnemyPropertyGrid.SelectedObject = StateEnemyView(currentStateEnemy) if currentStateEnemy else None
 
 		def onCurrentStateEnemyChanged(sender, e):
-			stateEnemyPropertyGrid.SelectedObject = StateEnemyView(stateEnemyBindingSource.Current)
+			currentStateEnemy = stateEnemyBindingSource.Current
+			stateEnemyPropertyGrid.SelectedObject = StateEnemyView(currentStateEnemy) if currentStateEnemy else None
 
 		stateEnemyBindingSource.CurrentChanged += onCurrentStateEnemyChanged
+		tourStateBindingSource.CurrentChanged += onCurrentTourStateChanged
 
 		# Click events
 		def onTourObjectAdd(sender, e):
-			tourObject = TourObject("NewObject", 0, 0)
+			tourObject = TourObject("NewObject", 0, 0, 0)
 			self.TourObjects.append(tourObject)
 			tourObjectBindingSource.ResetBindings(False)
 			stateObjectTourObjectBindingSource.ResetBindings(False)
@@ -738,14 +758,14 @@ class TourManagerForm(Form):
 		tourObjectRemove.Click += onTourObjectRemove
 
 		def onTourStateAdd(sender, e):
-			stateObject = StateObject("NewStateObject", self.TourObjects[0], 0)
 			stateObjects = []
-			stateObjects.append(stateObject)
-			destination = Destination("NewDestination", self.TourStates[0], 0)
+			if self.TourObjects:
+				stateObjects.append(StateObject("NewStateObject", self.TourObjects[0], 0))
 			destinations = []
-			destinations.append(destination)
+			if self.TourStates:
+				destinations.append(Destination("NewDestination", self.TourStates[0], 0))
 			stateEnemies = []
-			tourState = TourState("NewState", 100, stateObjects, destinations, stateEnemies, 0, 2)
+			tourState = TourState("NewState", 100, stateObjects, destinations, stateEnemies, 0, 2, False)
 			tourStates.append(tourState)
 			tourStateBindingSource.ResetBindings(False) 
 			destinationStateBindingSource.ResetBindings(False)
