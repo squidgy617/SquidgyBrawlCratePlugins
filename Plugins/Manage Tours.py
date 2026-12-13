@@ -303,6 +303,8 @@ class TourManagerForm(Form):
 		stateEnemyLayout = TableLayoutPanel()
 		stateEnemyLayout.Dock = DockStyle.Fill
 		stateEnemyLayout.RowCount = 2
+		stateEnemyLayout.RowStyles.Add(RowStyle(SizeType.Percent, 25))
+		stateEnemyLayout.RowStyles.Add(RowStyle(SizeType.Percent, 75))
 
 		# Controls
 		tourObjectListBox = ListBox()
