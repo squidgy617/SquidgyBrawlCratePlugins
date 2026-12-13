@@ -374,6 +374,7 @@ class TourManagerForm(Form):
 
 		stateEnemyFindButton = Button()
 		stateEnemyFindButton.Text = "Select Enemy"
+		stateEnemyFindButton.Width = 100
 
 		stateEnemyPropertyGrid = PropertyGrid()
 		stateEnemyPropertyGrid.Dock = DockStyle.Fill
@@ -891,6 +892,7 @@ class TourManagerForm(Form):
 									break
 							if enemyBone and len(enemyBone.Children) > stateEnemyBindingSource.Current.EnemyIndex:
 								currentEnemy = enemyBone.Children[stateEnemyBindingSource.Current.EnemyIndex].Name
+								currentEnemy = "".join(char for char in currentEnemy if char.isalnum())
 							else:
 								currentEnemy = str(stateEnemyBindingSource.Current.EnemyIndex)
 			stateEnemyBindingSource.Current.Name = f"{tourStateBindingSource.Current.Name}Enm{currentEnemy}"
