@@ -304,16 +304,16 @@ POINTS_TO_FREQUENCY = {
 class Enemy:
 	enemy_id: int
 	name: str
-	points: int
+	maxInQueue: int
 	frequency: int
 	instance_memory: int
 	resource_memory: int
 	starting_action: int
 	persistent_memory: int
-	def __init__(self, enemy_id, name, points, frequency, instance_memory, resource_memory, starting_action, persistent_memory = 0):
+	def __init__(self, enemy_id, name, maxInQueue, frequency, instance_memory, resource_memory, starting_action, persistent_memory = 0):
 		self.enemy_id = enemy_id
 		self.name = name
-		self.points = points
+		self.maxInQueue = maxInQueue
 		self.frequency = frequency
 		self.instance_memory = instance_memory
 		self.resource_memory = resource_memory
@@ -330,63 +330,63 @@ class EnemyGroupEntry:
 		self.resource_memory = resource_memory
 
 enemies = [
-	Enemy(26, "Shaydas", 900,  POINTS_TO_FREQUENCY[900],  43712, 287424, 8),
-	Enemy(12, "Armight", 1000, POINTS_TO_FREQUENCY[1000], 74400, 286912, 4),
-	Enemy(22, "Puppit", 500,  POINTS_TO_FREQUENCY[500],  31392, 289376, 4),
-	Enemy(21, "Floow", 800,  POINTS_TO_FREQUENCY[800],  36896, 199680, 4),
-	Enemy(10, "Bucculus", 800, POINTS_TO_FREQUENCY[800], 51552, 203872, 7),
-	Enemy(27, "Bombed", 500,  POINTS_TO_FREQUENCY[500],  45142, 304160, 7),
-	Enemy(2, "Feyesh", 400,   POINTS_TO_FREQUENCY[400],  41952, 170880, 4),
-	Enemy(1, "Poppant", 1000, POINTS_TO_FREQUENCY[1000], 38528, 338496, 0),
-	Enemy(35, "Sword Primid", 400, POINTS_TO_FREQUENCY[400], 74176, 1254656, 8),
-	Enemy(32, "Boomerang Primid", 500, POINTS_TO_FREQUENCY[500], 73728, 1256128, 0),
-	Enemy(23, "Primid", 300,  POINTS_TO_FREQUENCY[300],  72160, 1254656, 0),
-	Enemy(34, "Scope Primid", 500, POINTS_TO_FREQUENCY[500], 74528, 1256320, 0),
-	Enemy(33, "Fire Primid", 400, POINTS_TO_FREQUENCY[400], 72256, 1255744, 92),
-	Enemy(28, "Metal Primid", 500, POINTS_TO_FREQUENCY[500], 72256, 1254656, 0),
-	Enemy(31, "Big Primid", 1000, POINTS_TO_FREQUENCY[1000], 72160, 1254656, 0),
-	Enemy(11, "Greap", 1500, POINTS_TO_FREQUENCY[1500], 55680, 305024, 0),
-	Enemy(6, "Roturret", 1500, POINTS_TO_FREQUENCY[1500], 29600, 255680, 4),
-	Enemy(41, "Autolance", 1300, POINTS_TO_FREQUENCY[1300], 48896, 630784, 0),
-	Enemy(18, "Towtow", 2000, POINTS_TO_FREQUENCY[2000], 42976, 390336, 9),
-	Enemy(24, "Shellpod", 1500, POINTS_TO_FREQUENCY[1500], 44800, 393056, 0),
-	Enemy(7, "Borboras", 600,  POINTS_TO_FREQUENCY[600],  38176, 399040, 7),
-	Enemy(4, "Auroros", 400,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4), # Reserve an extra 82144 in stage for Auroros items
-	Enemy(0, "Goomba", 200,   POINTS_TO_FREQUENCY[200],  51008, 217888, 7),
-	Enemy(5, "Cymul", 700,    POINTS_TO_FREQUENCY[700],  28800, 137600, 4),
-	Enemy(43, "Glire", 400,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
-	Enemy(45, "Glunder", 400, POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
-	Enemy(44, "Glice", 400,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
-	Enemy(15, "Spaak", 400,   POINTS_TO_FREQUENCY[400],  37120, 448544, 5),
-	Enemy(16, "Mite", 100,    POINTS_TO_FREQUENCY[100],  29344, 75488, 0),
-	Enemy(17, "Ticken", 1000, POINTS_TO_FREQUENCY[1000], 33056, 472832, 0),
-	Enemy(9, "Buckot", 400,   POINTS_TO_FREQUENCY[400],  37408, 423136, 4),
-	Enemy(20, "Bytan", 200,   POINTS_TO_FREQUENCY[200],  29408, 186816, 0),
-	Enemy(14, "Roader", 800,  POINTS_TO_FREQUENCY[800],  36480, 288672, 0),
-	Enemy(29, "Nagagog", 2000, POINTS_TO_FREQUENCY[2000], 45408, 490336, 5),
-	Enemy(30, "Trowlon", 600, POINTS_TO_FREQUENCY[600],  35008, 363712, 5),
-	Enemy(42, "Armank", 3000, POINTS_TO_FREQUENCY[3000], 56128, 749920, 29),
-	Enemy(25, "Koopa", 200,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24), # Reserve an extra 29728 in stage for Koopa items
-	Enemy(19, "Hammer Bro", 500, POINTS_TO_FREQUENCY[500], 36448, 225408, 0),
-	Enemy(13, "Bullet Bill", 500, POINTS_TO_FREQUENCY[500], 31264, 282624, 6),
-	Enemy(8, "Giant Goomba", 1000, POINTS_TO_FREQUENCY[1000], 50304, 258272, 0),
-	Enemy(36, "Gamyga", 1500, POINTS_TO_FREQUENCY[1500], 30560, 287552, 5),
-	Enemy(40, "R.O.B. Sentry", 300, POINTS_TO_FREQUENCY[300], 38368, 439168, 0),
-	Enemy(37, "R.O.B. Blaster", 400, POINTS_TO_FREQUENCY[400], 37728, 435072, 0),
-	Enemy(39, "R.O.B. Launcher", 600, POINTS_TO_FREQUENCY[600], 37696, 431424, 0),
-	Enemy(38, "R.O.B. Distance", 400, POINTS_TO_FREQUENCY[400], 38560, 435648, 6),
+	Enemy(26, "Shaydas", 0,  POINTS_TO_FREQUENCY[900],  43712, 287424, 8),
+	Enemy(12, "Armight", 0, POINTS_TO_FREQUENCY[1000], 74400, 286912, 4),
+	Enemy(22, "Puppit", 0,  POINTS_TO_FREQUENCY[500],  31392, 289376, 4),
+	Enemy(21, "Floow", 0,  POINTS_TO_FREQUENCY[800],  36896, 199680, 4),
+	Enemy(10, "Bucculus", 0, POINTS_TO_FREQUENCY[800], 51552, 203872, 7),
+	Enemy(27, "Bombed", 0,  POINTS_TO_FREQUENCY[500],  45142, 304160, 7),
+	Enemy(2, "Feyesh", 0,   POINTS_TO_FREQUENCY[400],  41952, 170880, 4),
+	Enemy(1, "Poppant", 0, POINTS_TO_FREQUENCY[1000], 38528, 338496, 0),
+	Enemy(35, "Sword Primid", 0, POINTS_TO_FREQUENCY[400], 74176, 1254656, 8),
+	Enemy(32, "Boomerang Primid", 0, POINTS_TO_FREQUENCY[500], 73728, 1256128, 0),
+	Enemy(23, "Primid", 0,  POINTS_TO_FREQUENCY[300],  72160, 1254656, 0),
+	Enemy(34, "Scope Primid", 0, POINTS_TO_FREQUENCY[500], 74528, 1256320, 0),
+	Enemy(33, "Fire Primid", 0, POINTS_TO_FREQUENCY[400], 72256, 1255744, 92),
+	Enemy(28, "Metal Primid", 0, POINTS_TO_FREQUENCY[500], 72256, 1254656, 0),
+	Enemy(31, "Big Primid", 0, POINTS_TO_FREQUENCY[1000], 72160, 1254656, 0),
+	Enemy(11, "Greap", 0, POINTS_TO_FREQUENCY[1500], 55680, 305024, 0),
+	Enemy(6, "Roturret", 0, POINTS_TO_FREQUENCY[1500], 29600, 255680, 4),
+	Enemy(41, "Autolance", 0, POINTS_TO_FREQUENCY[1300], 48896, 630784, 0),
+	Enemy(18, "Towtow", 0, POINTS_TO_FREQUENCY[2000], 42976, 390336, 9),
+	Enemy(24, "Shellpod", 0, POINTS_TO_FREQUENCY[1500], 44800, 393056, 0),
+	Enemy(7, "Borboras", 0,  POINTS_TO_FREQUENCY[600],  38176, 399040, 7),
+	Enemy(4, "Auroros", 0,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4), # Reserve an extra 82144 in stage for Auroros items
+	Enemy(0, "Goomba", 0,   POINTS_TO_FREQUENCY[200],  51008, 217888, 7),
+	Enemy(5, "Cymul", 0,    POINTS_TO_FREQUENCY[700],  28800, 137600, 4),
+	Enemy(43, "Glire", 0,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
+	Enemy(45, "Glunder", 0, POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
+	Enemy(44, "Glice", 0,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
+	Enemy(15, "Spaak", 0,   POINTS_TO_FREQUENCY[400],  37120, 448544, 5),
+	Enemy(16, "Mite", 0,    POINTS_TO_FREQUENCY[100],  29344, 75488, 0),
+	Enemy(17, "Ticken", 0, POINTS_TO_FREQUENCY[1000], 33056, 472832, 0),
+	Enemy(9, "Buckot", 0,   POINTS_TO_FREQUENCY[400],  37408, 423136, 4),
+	Enemy(20, "Bytan", 0,   POINTS_TO_FREQUENCY[200],  29408, 186816, 0),
+	Enemy(14, "Roader", 0,  POINTS_TO_FREQUENCY[800],  36480, 288672, 0),
+	Enemy(29, "Nagagog", 0, POINTS_TO_FREQUENCY[2000], 45408, 490336, 5),
+	Enemy(30, "Trowlon", 0, POINTS_TO_FREQUENCY[600],  35008, 363712, 5),
+	Enemy(42, "Armank", 0, POINTS_TO_FREQUENCY[3000], 56128, 749920, 29),
+	Enemy(25, "Koopa", 0,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24), # Reserve an extra 29728 in stage for Koopa items
+	Enemy(19, "Hammer Bro", 0, POINTS_TO_FREQUENCY[500], 36448, 225408, 0),
+	Enemy(13, "Bullet Bill", 0, POINTS_TO_FREQUENCY[500], 31264, 282624, 6),
+	Enemy(8, "Giant Goomba", 0, POINTS_TO_FREQUENCY[1000], 50304, 258272, 0),
+	Enemy(36, "Gamyga", 0, POINTS_TO_FREQUENCY[1500], 30560, 287552, 5),
+	Enemy(40, "R.O.B. Sentry", 0, POINTS_TO_FREQUENCY[300], 38368, 439168, 0),
+	Enemy(37, "R.O.B. Blaster", 0, POINTS_TO_FREQUENCY[400], 37728, 435072, 0),
+	Enemy(39, "R.O.B. Launcher", 0, POINTS_TO_FREQUENCY[600], 37696, 431424, 0),
+	Enemy(38, "R.O.B. Distance", 0, POINTS_TO_FREQUENCY[400], 38560, 435648, 6),
 	Enemy(3, "Jyk", 0, 0, 26528, 128736, 0),
-	Enemy(55, "Porky", 20000, 0, 47488, 1581344, 2),
-	Enemy(53, "Rayquaza", 15000, 0, 104768, 2312800, 2),
-	Enemy(52, "Ridley", 30000, 0, 154688, 2353440, 2),
-	Enemy(59, "Master Hand", 0, 0, 49152, 728032, 55),
-	Enemy(60, "Crazy Hand", 0, 0, 49952, 778272, 2),
-	Enemy(46, "Petey Piranha", 10000, 0, 103424, 1837600, 2),
-	Enemy(54, "Duon", 50000, 0, 48896, 2395424, 2),
-	Enemy(51, "Galleom", 30000, 0, 70848, 3709056, 2),
-	Enemy(56, "Meta Ridley", 30000, 0, 158848, 1825536, 2),
-	Enemy(57, "Falcon Flyer", 0, 0, 44672, 983424, 2),
-	Enemy(58, "Tabuu", 100000, 0, 174912, 3054112, 2)
+	Enemy(55, "Porky", 1, 0, 47488, 1581344, 2),
+	Enemy(53, "Rayquaza", 1, 0, 104768, 2312800, 2),
+	Enemy(52, "Ridley", 1, 0, 154688, 2353440, 2),
+	Enemy(59, "Master Hand", 1, 0, 49152, 728032, 55),
+	Enemy(60, "Crazy Hand", 1, 0, 49952, 778272, 2),
+	Enemy(46, "Petey Piranha", 1, 0, 103424, 1837600, 2),
+	Enemy(54, "Duon", 1, 0, 48896, 2395424, 2),
+	Enemy(51, "Galleom", 300100, 0, 70848, 3709056, 2),
+	Enemy(56, "Meta Ridley", 1, 0, 158848, 1825536, 2),
+	Enemy(57, "Falcon Flyer", 1, 0, 44672, 983424, 2),
+	Enemy(58, "Tabuu", 1, 0, 174912, 3054112, 2)
 ]
 
 enemyGroups = [
@@ -462,7 +462,7 @@ def generateSlipspaceNodes(node):
 				# If not, add it
 				boneNode = MDL0BoneNode()
 				boneNode.Scale = Vector3(enemy.enemy_id, 1, enemy.starting_action)
-				boneNode.Translation = Vector3(enemy.points, enemy.instance_memory, enemy.resource_memory)
+				boneNode.Translation = Vector3(enemy.maxInQueue, enemy.instance_memory, enemy.resource_memory)
 				boneNode.Name = enemy.name
 				enemyNode.AddChild(boneNode)
 		enemyGroupsNode = topNode.FindChild("EnemyGroups")
@@ -530,7 +530,7 @@ def defaultAllEnemyMemory(node):
 					boneNode.BoneIndex = enemyBone.BoneIndex
 					enemyBone.Replace(boneNode)
 
-def defaultAllEnemyPoints(node):
+def defaultAllEnemyQueueMax(node):
 	node.Populate()
 	boneGroup = node._boneGroup
 	if (boneGroup and len(boneGroup.Children) > 0):
@@ -542,8 +542,8 @@ def defaultAllEnemyPoints(node):
 				enemy = findEnemy(enemyBone.Scale._x)
 				if enemy:
 					boneNode.Scale = enemyBone.Scale
-					boneNode.Translation = enemyBone.Translation
-					boneNode.Rotation = Vector3(enemy.points, enemyBone.Rotation._y, enemyBone.Rotation._z)
+					boneNode.Translation = Vector3(enemy.maxInQueue, enemyBone.Translation._y, enemyBone.Translation._z)
+					boneNode.Rotation = enemyBone.Rotation
 					boneNode.BoneIndex = enemyBone.BoneIndex
 					enemyBone.Replace(boneNode)
 
