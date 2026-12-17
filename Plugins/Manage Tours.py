@@ -82,6 +82,14 @@ class StateObjectView(object):
 	def AnimationIndex(self, value):
 		self._obj.AnimationIndex = value
 
+	@property
+	def AnimationSpeed(self):
+		return self._obj.AnimationSpeed
+
+	@AnimationSpeed.setter
+	def AnimationSpeed(self, value):
+		self._obj.AnimationSpeed = value
+
 class DestinationView(object):
 	def __init__(self, obj):
 		self._obj = obj
@@ -992,10 +1000,11 @@ class TourObject(object):
 		self._modelData = value
 
 class StateObject(object):
-	def __init__(self, name, tourObject, animationIndex):
+	def __init__(self, name, tourObject, animationIndex, animationSpeed):
 		self._name = name
 		self._tourObject = tourObject
 		self._animationindex = animationIndex
+		self._animationSpeed = animationSpeed
 	
 	@property
 	def Name(self):
@@ -1020,6 +1029,14 @@ class StateObject(object):
 	@AnimationIndex.setter
 	def AnimationIndex(self, value):
 		self._animationindex = value
+
+	@property
+	def AnimationSpeed(self):
+		return self._animationSpeed
+
+	@AnimationSpeed.setter
+	def AnimationSpeed(self, value):
+		self._animationSpeed = value
 
 class Destination(object):
 	def __init__(self, name, tourState, tourStateIndex):
@@ -1206,7 +1223,7 @@ def main():
 									for stateObjectBone in stateObjectsBone.Children:
 										if not stateObjectBone.Name.StartsWith("StateObjectsEnd"):
 											tourObjectIndex = int(stateObjectBone.Rotation._x)
-											stateObject = StateObject(stateObjectBone.Name, tourObjectList[tourObjectIndex], stateObjectBone.Rotation._y)
+											stateObject = StateObject(stateObjectBone.Name, tourObjectList[tourObjectIndex], stateObjectBone.Rotation._y, stateObjectBone.Scale._x)
 											stateObjects.append(stateObject)
 								destinations = []
 								# Each state has destinations, get those
@@ -1283,6 +1300,7 @@ def main():
 									stateObjectBone = MDL0BoneNode()
 									stateObjectBone.Name = stateObject.Name
 									tourObjectIndex = form.TourObjects.index(stateObject.TourObject)
+									stateObjectBone.Scale = Vector3(stateObject.AnimationSpeed, 1, 1)
 									stateObjectBone.Rotation = Vector3(tourObjectIndex, stateObject.AnimationIndex, 0)
 									stateObjectBoneRoot.AddChild(stateObjectBone)
 								stateObjectEndBone = MDL0BoneNode()
