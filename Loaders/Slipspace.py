@@ -22,6 +22,9 @@ def defaultFrequencyEnemy(sender, event_args):
 
 def defaultItemsEnemies(sender, event_args):
 	defaultAllEnemyItemId(BrawlAPI.SelectedNode)
+
+def bindSpawners(sender, eveng_args):
+	bindSpawnersToModel(BrawlAPI.SelectedNode)
 	
 
 BrawlAPI.AddContextMenuItem(MDL0Wrapper, "", "Generate Slipspace nodes", None, ToolStripMenuItem("Generate Slipspace Nodes", None, generateSlipspace))
@@ -30,3 +33,4 @@ BrawlAPI.AddContextMenuItem(MDL0Wrapper, "", "Set all enemy memory to default", 
 BrawlAPI.AddContextMenuItem(MDL0Wrapper, "", "Set all enemy max-in-queue values to default", None, ToolStripMenuItem("Set all enemy max-in-queue values to default", None, defaultQueueMaxEnemies))
 BrawlAPI.AddContextMenuItem(MDL0Wrapper, "", "Set all enemy item IDs to default", None, ToolStripMenuItem("Set all enemy item IDs to default", None, defaultItemsEnemies))
 BrawlAPI.AddContextMenuItem(MDL0BoneWrapper, "", "Set enemy frequency to default", None, ToolStripMenuItem("Set enemy frequency to default", None, defaultFrequencyEnemy))
+BrawlAPI.AddContextMenuItem(MDL0BoneWrapper, "", "Bind spawners model data", None, ToolStripMenuItem("Bind spawners to model data", None, bindSpawners))

@@ -577,6 +577,20 @@ def defaultEnemyFrequency(node):
 		boneNode.BoneIndex = node.BoneIndex
 		node.Replace(boneNode)
 
+def bindSpawnersToModel(node):
+	if (node.Name.startswith("SpawnGroup")):
+		for child in node.Children:
+			if (not child.Name.startswith("SpawnGroupEnd")):
+				modelIndex = BrawlAPI.UserIntegerInput("Enter index of MDL0 to copy to", "MDL0 Index", 0, 0, MAX_INT)
+				if modelIndex != None and modelIndex > -1:
+					boneNode = MDL0BoneNode()
+					boneNode.Scale = child.Scale
+					boneNode.Translation = Vector3(child.Translation._x, child.Translation._y, modelIndex)
+					boneNode.BoneIndex = child.BoneIndex
+					child.Replace(boneNode)
+	else:
+		BrawlAPI.ShowMessage("Not a valid spawn group bone!", "Error")
+
 def batchRenameBone(node):
 	oldName = node.Name
 	newName = BrawlAPI.UserStringInput("Input new node name")

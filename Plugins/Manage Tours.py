@@ -794,7 +794,7 @@ class TourManagerForm(Form):
 		tourStateRemove.Click += onTourStateRemove
 
 		def onStateObjectAdd(sender, e):
-			stateObject = StateObject("NewStateObject", self.TourObjects[0], 0)
+			stateObject = StateObject("NewStateObject", self.TourObjects[0], 0, 1)
 			tourStateBindingSource.Current.StateObjects.append(stateObject)
 			stateObjectBindingSource.ResetBindings(False)
 
