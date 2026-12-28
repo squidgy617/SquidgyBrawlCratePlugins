@@ -450,6 +450,14 @@ class TourManagerForm(Form):
 		tourStateRemove.Text = "-"
 		tourStateRemove.Width = 30
 
+		tourStateMoveUp = Button()
+		tourStateMoveUp.Text = "↑"
+		tourStateMoveUp.Width = 30
+
+		tourStateMoveDown = Button()
+		tourStateMoveDown.Text = "↓"
+		tourStateMoveDown.Width = 30
+
 		stateObjectAdd = Button()
 		stateObjectAdd.Text = "+"
 		stateObjectAdd.Width = 30
@@ -476,11 +484,14 @@ class TourManagerForm(Form):
 
 
 		# Header helper
-		def createHeader(label, addButton, removeButton):
+		def createHeader(label, addButton, removeButton, extraButtons=None):
+			if extraButtons is None:
+				extraButtons = []
+
 			panel = TableLayoutPanel()
 			panel.Dock = DockStyle.Top
 			panel.Height = 30
-			panel.ColumnCount = 3
+			panel.ColumnCount = 3 + len(extraButtons)
 
 			panel.ColumnStyles.Add(
 				ColumnStyle(SizeType.Percent,100)
@@ -494,9 +505,17 @@ class TourManagerForm(Form):
 				ColumnStyle(SizeType.Absolute,35)
 			)
 
+			for button in extraButtons:
+				panel.ColumnStyles.Add(
+					ColumnStyle(SizeType.Absolute,35)
+				)
+
 			panel.Controls.Add(label,0,0)
 			panel.Controls.Add(addButton,1,0)
 			panel.Controls.Add(removeButton,2,0)
+
+			for i in range(len(extraButtons)):
+				panel.Controls.Add(extraButtons[i],i + 3,0)
 
 			return panel
 
@@ -555,7 +574,8 @@ class TourManagerForm(Form):
 		tourStateHeader = createHeader(
 			tourStateLabel,
 			tourStateAdd,
-			tourStateRemove
+			tourStateRemove,
+			[tourStateMoveUp, tourStateMoveDown]
 		)
 
 		stateObjectHeader = createHeader(
@@ -771,7 +791,7 @@ class TourManagerForm(Form):
 		def onTourStateAdd(sender, e):
 			stateObjects = []
 			if self.TourObjects:
-				stateObjects.append(StateObject("NewStateObject", self.TourObjects[0], 0))
+				stateObjects.append(StateObject("NewStateObject", self.TourObjects[0], 0, 1))
 			destinations = []
 			if self.TourStates:
 				destinations.append(Destination("NewDestination", self.TourStates[0], 0))
@@ -792,6 +812,55 @@ class TourManagerForm(Form):
 
 		tourStateAdd.Click += onTourStateAdd
 		tourStateRemove.Click += onTourStateRemove
+
+		def moveTourState(delta):
+			currentTourState = tourStateBindingSource.Current
+			if currentTourState is None:
+				return
+
+			currentIndex = self.TourStates.index(currentTourState)
+			targetIndex = currentIndex + delta
+			if targetIndex < 0 or targetIndex >= len(self.TourStates):
+				return
+
+			self.TourStates[currentIndex], self.TourStates[targetIndex] = (
+				self.TourStates[targetIndex],
+				self.TourStates[currentIndex]
+			)
+
+			for tourState in self.TourStates:
+				if tourState.TargetCheckpoint == currentIndex:
+					tourState.TargetCheckpoint = targetIndex
+				elif tourState.TargetCheckpoint == targetIndex:
+					tourState.TargetCheckpoint = currentIndex
+
+			tourStateBindingSource.ResetBindings(False)
+			tourStateBindingSource.Position = self.TourStates.index(currentTourState)
+			targetStateBindingSource.ResetBindings(False)
+			destinationStateBindingSource.ResetBindings(False)
+
+		def onTourStateMoveUp(sender, e):
+			moveTourState(-1)
+
+		def onTourStateMoveDown(sender, e):
+			moveTourState(1)
+
+		tourStateMoveUp.Click += onTourStateMoveUp
+		tourStateMoveDown.Click += onTourStateMoveDown
+
+		def onTourStatePositionChanged(sender, e):
+			currentTourState = tourStateBindingSource.Current
+			if currentTourState is None:
+				tourStateMoveUp.Enabled = False
+				tourStateMoveDown.Enabled = False
+				return
+
+			currentIndex = self.TourStates.index(currentTourState)
+			tourStateMoveUp.Enabled = currentIndex > 0
+			tourStateMoveDown.Enabled = currentIndex < len(self.TourStates) - 1
+
+		tourStateBindingSource.CurrentChanged += onTourStatePositionChanged
+		onTourStatePositionChanged(None, None)
 
 		def onStateObjectAdd(sender, e):
 			stateObject = StateObject("NewStateObject", self.TourObjects[0], 0, 1)
