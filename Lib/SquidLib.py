@@ -310,8 +310,8 @@ class Enemy:
 	resource_memory: int
 	starting_action: int
 	item_id: int
-	persistent_memory: int
-	def __init__(self, enemy_id, name, maxInQueue, frequency, instance_memory, resource_memory, starting_action, item_id = 0, persistent_memory = 0):
+	item_memory: int
+	def __init__(self, enemy_id, name, maxInQueue, frequency, instance_memory, resource_memory, starting_action, item_id = 0, item_memory = 0):
 		self.enemy_id = enemy_id
 		self.name = name
 		self.maxInQueue = maxInQueue
@@ -320,7 +320,7 @@ class Enemy:
 		self.resource_memory = resource_memory
 		self.starting_action = starting_action
 		self.item_id = item_id
-		self.persistent_memory = persistent_memory
+		self.item_memory = item_memory
 
 class EnemyGroupEntry:
 	enemy_id: int
@@ -353,7 +353,7 @@ enemies = [
 	Enemy(18, "Towtow", 0, POINTS_TO_FREQUENCY[2000], 42976, 390336, 9),
 	Enemy(24, "Shellpod", 0, POINTS_TO_FREQUENCY[1500], 44800, 393056, 0),
 	Enemy(7, "Borboras", 0,  POINTS_TO_FREQUENCY[600],  38176, 399040, 7),
-	Enemy(4, "Auroros", 0,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4, item_id=80), # Reserve an extra 82144 in stage for Auroros items
+	Enemy(4, "Auroros", 0,  POINTS_TO_FREQUENCY[400],  38752, 312608, 4, item_id=80, item_memory=82144),
 	Enemy(0, "Goomba", 0,   POINTS_TO_FREQUENCY[200],  51008, 217888, 7),
 	Enemy(5, "Cymul", 0,    POINTS_TO_FREQUENCY[700],  28800, 137600, 4),
 	Enemy(43, "Glire", 0,   POINTS_TO_FREQUENCY[400],  33824, 263904, 0),
@@ -368,8 +368,8 @@ enemies = [
 	Enemy(29, "Nagagog", 0, POINTS_TO_FREQUENCY[2000], 45408, 490336, 5),
 	Enemy(30, "Trowlon", 0, POINTS_TO_FREQUENCY[600],  35008, 363712, 5),
 	Enemy(42, "Armank", 0, POINTS_TO_FREQUENCY[3000], 56128, 749920, 29),
-	Enemy(25, "Koopa", 0,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24, item_id=81), # Reserve an extra 29728 in stage for Koopa items. Set starting action to 7 for a flying, green-shelled Koopa
-	Enemy(25, "Paratroopa", 0, POINTS_TO_FREQUENCY[200], 55456, 314752, 6, item_id=81), # Reserve an extra 29728 in stage for Koopa items
+	Enemy(25, "Koopa", 0,   POINTS_TO_FREQUENCY[200],  55456, 314752, 24, item_id=81, item_memory=29728), # Set starting action to 7 for a flying, green-shelled Koopa
+	Enemy(25, "Paratroopa", 0, POINTS_TO_FREQUENCY[200], 55456, 314752, 6, item_id=81, item_memory=29728),
 	Enemy(19, "Hammer Bro", 0, POINTS_TO_FREQUENCY[500], 36448, 225408, 0),
 	Enemy(13, "Bullet Bill", 0, POINTS_TO_FREQUENCY[500], 31264, 282624, 6),
 	Enemy(8, "Giant Goomba", 0, POINTS_TO_FREQUENCY[1000], 50304, 258272, 0),
@@ -528,7 +528,7 @@ def defaultAllEnemyMemory(node):
 				enemy = findEnemy(enemyBone.Scale._x)
 				if enemy:
 					boneNode.Scale = enemyBone.Scale
-					boneNode.Translation = Vector3(enemyBone.Translation._x, enemy.persistent_memory, enemyBone.Translation._z)
+					boneNode.Translation = Vector3(enemyBone.Translation._x, enemy.item_memory, enemyBone.Translation._z)
 					boneNode.Rotation = Vector3(enemyBone.Rotation._x, enemy.instance_memory, enemy.resource_memory)
 					boneNode.BoneIndex = enemyBone.BoneIndex
 					enemyBone.Replace(boneNode)
